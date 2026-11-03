@@ -141,6 +141,19 @@ describe("rentalDataSchema", () => {
     }
   });
 
+  it("lets the quad take four mixers but not five", () => {
+    const quad = (selectedMixers: string[]) =>
+      rentalDataSchema.safeParse({
+        ...validRental(),
+        machineType: "quad",
+        capacity: 60,
+        selectedMixers,
+      }).success;
+    const four = ["margarita", "pina-colada", "margarita", "pina-colada"];
+    expect(quad(four)).toBe(true);
+    expect(quad([...four, "margarita"])).toBe(false);
+  });
+
   it("rejects more mixers than the machine has tanks", () => {
     const result = rentalDataSchema.safeParse({
       ...validRental(),
@@ -206,7 +219,12 @@ describe("rentalDataSchema", () => {
 
 describe("MACHINE_CAPACITY", () => {
   it("pins one capacity per machine type", () => {
-    expect(MACHINE_CAPACITY).toEqual({ single: 15, double: 30, triple: 45 });
+    expect(MACHINE_CAPACITY).toEqual({
+      single: 15,
+      double: 30,
+      triple: 45,
+      quad: 60,
+    });
   });
 });
 

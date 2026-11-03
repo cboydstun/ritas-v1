@@ -1,3 +1,4 @@
+import type { MachineType } from "@/types";
 import {
   spanInDays,
   PHONE_PATTERN,
@@ -137,11 +138,7 @@ export interface SettingsOverrides {
   /** Per-ZIP surcharges and the zone geography. The only price there is. */
   deliveryZones?: DeliverySettings;
   extras?: Record<string, { price: number }>;
-  machines?: {
-    single?: { basePrice: number };
-    double?: { basePrice: number };
-    triple?: { basePrice: number };
-  };
+  machines?: Partial<Record<MachineType, { basePrice: number }>>;
   mixers?: Record<
     string,
     { label?: string; description?: string; price: number }

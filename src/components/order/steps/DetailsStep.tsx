@@ -1,3 +1,4 @@
+import { machineShortLabel } from "@/lib/rental-data";
 import { useEffect, useRef, useState } from "react";
 import { StepProps, inputClassName, labelClassName } from "../types";
 import { validateZipCode, isServicedZipCode } from "../utils";
@@ -160,12 +161,7 @@ export default function DetailsStep({
         </h2>
         <p className="text-charcoal/70 dark:text-white/70">
           Tell us where to deliver your {formData.capacity}L{" "}
-          {formData.machineType === "single"
-            ? "Single"
-            : formData.machineType === "double"
-              ? "Double"
-              : "Triple"}{" "}
-          Tank Machine
+          {machineShortLabel(formData.machineType)} Tank Machine
         </p>
       </div>
 

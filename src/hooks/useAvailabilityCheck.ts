@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { MachineType } from "@/types";
+import { MachineType, type MachineCapacity } from "@/types";
 
 interface AvailabilityResponse {
   available: boolean;
   machineType: MachineType;
-  capacity: 15 | 30 | 45;
+  capacity: MachineCapacity;
   date: string;
 }
 
@@ -51,7 +51,7 @@ export function useAvailabilityCheck() {
 
   const checkAvailability = async (
     machineType: MachineType,
-    capacity: 15 | 30 | 45,
+    capacity: MachineCapacity,
     date: string,
     returnDate?: string,
   ): Promise<AvailabilityResult> => {

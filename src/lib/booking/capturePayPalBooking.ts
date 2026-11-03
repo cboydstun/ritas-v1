@@ -24,7 +24,7 @@ import {
 } from "@/components/order/utils";
 import type { PricedOrder } from "@/components/order/utils";
 import type { DeliverySettings } from "@/lib/delivery/zones";
-import type { MachineType } from "@/types";
+import type { MachineType, MachineCapacity } from "@/types";
 
 /**
  * Taking the money for an approved PayPal order, with no HTTP in it.
@@ -61,7 +61,7 @@ type RentalDoc = Record<string, unknown> & {
   bookingId: string;
   price: number;
   status: string;
-  capacity: 15 | 30 | 45;
+  capacity: MachineCapacity;
   machineType: MachineType;
   rentalDate: string;
   returnDate: string;

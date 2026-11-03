@@ -1,4 +1,5 @@
 "use client";
+import type { MachineCapacity, MachineType } from "@/types";
 
 import { useState, Suspense, useEffect, useRef } from "react";
 import OrderFormTracker from "./OrderFormTracker";
@@ -51,9 +52,7 @@ const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
  * localStorage draft — feed `calculatePrice`, which throws rather than
  * defaulting on an unknown type.
  */
-const isMachineTypeValue = (
-  value: unknown,
-): value is "single" | "double" | "triple" =>
+const isMachineTypeValue = (value: unknown): value is MachineType =>
   typeof value === "string" && machinePackages.some((p) => p.type === value);
 
 // Dynamically import step components with proper typing
@@ -171,18 +170,16 @@ export default function OrderForm() {
   // during render and dropped the whole conversion page into the error
   // boundary. No internal link emits this param; ads and bots do.
   const initialMachineType = isMachineTypeValue(searchParams.get("machine"))
-    ? (searchParams.get("machine") as "single" | "double" | "triple")
+    ? (searchParams.get("machine") as MachineType)
     : "double";
   const initialMixer = searchParams.get("mixer");
   const initialSelectedMixers = initialMixer ? [initialMixer as MixerType] : [];
   const hasUrlParams = searchParams.get("machine") !== null;
 
   // Initialize form state with URL parameters and optional draft restore
-  const capacityMap: Record<string, 15 | 30 | 45> = {
-    single: 15,
-    double: 30,
-    triple: 45,
-  };
+  const capacityMap: Record<string, MachineCapacity> = Object.fromEntries(
+    machinePackages.map((p) => [p.type, p.capacity]),
+  );
 
   const buildDefaultFormData = (): OrderFormData => ({
     machineType: initialMachineType,
@@ -494,11 +491,9 @@ export default function OrderForm() {
       // Keep capacity in sync when machineType changes directly via this handler
       // (MachineStep also fires a dedicated "capacity" event, but this is a safety net)
       if (name === "machineType") {
-        const capacityMap: Record<string, 15 | 30 | 45> = {
-          single: 15,
-          double: 30,
-          triple: 45,
-        };
+        const capacityMap: Record<string, MachineCapacity> = Object.fromEntries(
+          machinePackages.map((p) => [p.type, p.capacity]),
+        );
         return {
           ...newData,
           capacity: capacityMap[value] ?? prev.capacity,

@@ -1,4 +1,5 @@
 "use client";
+import type { MachineCapacity } from "@/types";
 
 import { useState, useEffect, useCallback } from "react";
 import { OrderTimeField } from "./OrderTimeField";
@@ -173,7 +174,7 @@ export default function CreateOrderModal({ onClose }: CreateOrderModalProps) {
 
   // Handle capacity change
   const handleCapacityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newCapacity = parseInt(e.target.value) as 15 | 30 | 45;
+    const newCapacity = parseInt(e.target.value) as MachineCapacity;
 
     setFormData((prev) => ({
       ...prev,

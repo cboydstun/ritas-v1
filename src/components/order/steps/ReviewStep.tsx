@@ -1,8 +1,14 @@
+import type { MachineType } from "@/types";
 import { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { StepProps } from "../types";
-import { mixerDetails, MixerType } from "@/lib/rental-data";
+import {
+  mixerDetails,
+  MixerType,
+  machineShortLabel,
+  maxMixersFor,
+} from "@/lib/rental-data";
 import { formatPrice } from "@/lib/pricing";
 import {
   computeOrderTotal,
@@ -556,15 +562,10 @@ export default function ReviewStep({
                   ? "/vevor-15l-slushy-2.jpg"
                   : formData.machineType === "double"
                     ? "/vevor-30l-slushy-2.png"
-                    : "/vevor-45l-slushy-1.webp"
+                    : // Quad uses the triple's photo until one of its own exists.
+                      "/vevor-45l-slushy-1.webp"
               }
-              alt={`${formData.capacity}L ${
-                formData.machineType === "single"
-                  ? "Single"
-                  : formData.machineType === "double"
-                    ? "Double"
-                    : "Triple"
-              } Tank Machine`}
+              alt={`${formData.capacity}L ${machineShortLabel(formData.machineType)} Tank Machine`}
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
               className="object-cover rounded-lg"
@@ -574,13 +575,8 @@ export default function ReviewStep({
             Selected Machine
           </h3>
           <p className="text-charcoal/70 dark:text-white/70">
-            {formData.capacity}L{" "}
-            {formData.machineType === "single"
-              ? "Single"
-              : formData.machineType === "double"
-                ? "Double"
-                : "Triple"}{" "}
-            Tank Machine
+            {formData.capacity}L {machineShortLabel(formData.machineType)} Tank
+            Machine
           </p>
           <div className="text-charcoal/70 dark:text-white/70">
             <p className="mb-2">Selected Mixers:</p>
@@ -596,68 +592,25 @@ export default function ReviewStep({
                   </li>
                 )}
               </ul>
-            ) : formData.machineType === "double" ? (
-              // Double Tank Display
-              <div className="space-y-2">
-                <div>
-                  <p className="font-medium">Tank 1:</p>
-                  {formData.selectedMixers[0] ? (
-                    <p className="ml-4">
-                      {mixerDetails[formData.selectedMixers[0] as MixerType]
-                        ?.label ?? formData.selectedMixers[0]}
-                    </p>
-                  ) : (
-                    <p className="ml-4">No mixer - Bring your own</p>
-                  )}
-                </div>
-                <div>
-                  <p className="font-medium">Tank 2:</p>
-                  {formData.selectedMixers[1] ? (
-                    <p className="ml-4">
-                      {mixerDetails[formData.selectedMixers[1] as MixerType]
-                        ?.label ?? formData.selectedMixers[1]}
-                    </p>
-                  ) : (
-                    <p className="ml-4">No mixer - Bring your own</p>
-                  )}
-                </div>
-              </div>
             ) : (
-              // Triple Tank Display
+              // One row per tank the machine has.
               <div className="space-y-2">
-                <div>
-                  <p className="font-medium">Tank 1:</p>
-                  {formData.selectedMixers[0] ? (
-                    <p className="ml-4">
-                      {mixerDetails[formData.selectedMixers[0] as MixerType]
-                        ?.label ?? formData.selectedMixers[0]}
-                    </p>
-                  ) : (
-                    <p className="ml-4">No mixer - Bring your own</p>
-                  )}
-                </div>
-                <div>
-                  <p className="font-medium">Tank 2:</p>
-                  {formData.selectedMixers[1] ? (
-                    <p className="ml-4">
-                      {mixerDetails[formData.selectedMixers[1] as MixerType]
-                        ?.label ?? formData.selectedMixers[1]}
-                    </p>
-                  ) : (
-                    <p className="ml-4">No mixer - Bring your own</p>
-                  )}
-                </div>
-                <div>
-                  <p className="font-medium">Tank 3:</p>
-                  {formData.selectedMixers[2] ? (
-                    <p className="ml-4">
-                      {mixerDetails[formData.selectedMixers[2] as MixerType]
-                        ?.label ?? formData.selectedMixers[2]}
-                    </p>
-                  ) : (
-                    <p className="ml-4">No mixer - Bring your own</p>
-                  )}
-                </div>
+                {Array.from(
+                  { length: maxMixersFor(formData.machineType as MachineType) },
+                  (_, i) => (
+                    <div key={i}>
+                      <p className="font-medium">Tank {i + 1}:</p>
+                      {formData.selectedMixers[i] ? (
+                        <p className="ml-4">
+                          {mixerDetails[formData.selectedMixers[i] as MixerType]
+                            ?.label ?? formData.selectedMixers[i]}
+                        </p>
+                      ) : (
+                        <p className="ml-4">No mixer - Bring your own</p>
+                      )}
+                    </div>
+                  ),
+                )}
               </div>
             )}
           </div>

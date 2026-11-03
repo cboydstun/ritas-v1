@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { MachineType } from "@/types";
+import { machinePackages, maxMixersFor } from "@/lib/rental-data";
+import type { MachineType, MachineCapacity } from "@/types";
 import { LEASE_BUSINESS_TYPES, LEASE_TERMS } from "@/lib/lease-data";
 import { TIME_PREFERENCES } from "@/lib/specific-time-charge";
 import {
@@ -50,13 +51,12 @@ import {
  */
 
 /** Tank count per machine type — the only valid pairing. */
-export const MACHINE_CAPACITY: Record<MachineType, 15 | 30 | 45> = {
-  single: 15,
-  double: 30,
-  triple: 45,
-};
+export const MACHINE_CAPACITY: Record<MachineType, MachineCapacity> =
+  Object.fromEntries(
+    machinePackages.map((p) => [p.type, p.capacity]),
+  ) as Record<MachineType, MachineCapacity>;
 
-export const machineTypeSchema = z.enum(["single", "double", "triple"]);
+export const machineTypeSchema = z.enum(["single", "double", "triple", "quad"]);
 
 /**
  * A mixer id. The valid set is dynamic — an admin can add flavours in
@@ -145,8 +145,15 @@ export const rentalDataSchema = z
     // `capacity` is accepted for backwards compatibility but ignored — the
     // server derives it from machineType. Sending a mismatched pair used to
     // slip past every availability check.
-    capacity: z.union([z.literal(15), z.literal(30), z.literal(45)]).optional(),
-    selectedMixers: z.array(mixerIdSchema).max(3).default([]),
+    capacity: z
+      .union([z.literal(15), z.literal(30), z.literal(45), z.literal(60)])
+      .optional(),
+    // The per-machine limit is the refine below; this is only the ceiling
+    // across the whole catalogue, so a bigger machine raises it on its own.
+    selectedMixers: z
+      .array(mixerIdSchema)
+      .max(Math.max(...machinePackages.map((p) => p.maxMixers)))
+      .default([]),
     selectedExtras: z.array(selectedExtraSchema).max(20).default([]),
     rentalDate: dateStringSchema,
     // A real clock time on both legs, always: the customer names a preferred
@@ -225,10 +232,6 @@ export const paypalCaptureSchema = z
 export const paypalReleaseHoldSchema = z
   .object({ orderId: paypalOrderIdSchema })
   .strip();
-
-function maxMixersFor(machineType: MachineType): number {
-  return machineType === "single" ? 1 : machineType === "double" ? 2 : 3;
-}
 
 export const contactSchema = z
   .object({
@@ -412,6 +415,7 @@ export const settingsUpdateSchema = z
         single: machineSettingsSchema,
         double: machineSettingsSchema,
         triple: machineSettingsSchema,
+        quad: machineSettingsSchema,
       })
       .partial(),
     mixers: z.record(z.string(), pricedEntrySchema),

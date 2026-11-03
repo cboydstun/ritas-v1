@@ -1,5 +1,5 @@
 import { MixerType, MachinePackage } from "@/lib/rental-data";
-import { MachineType } from "@/types";
+import { MachineType, type MachineCapacity } from "@/types";
 
 export interface MachineConfig extends MachinePackage {
   image: string;
@@ -12,7 +12,7 @@ export interface MachineConfig extends MachinePackage {
 
 export interface MachineAvailability {
   machineType: MachineType;
-  capacity: 15 | 30 | 45;
+  capacity: MachineCapacity;
   date: string;
   available: boolean;
   stockCount?: number;
@@ -22,7 +22,7 @@ export interface MachineAvailability {
 export interface MachineCardProps {
   machineType: MachineType;
   name: string;
-  capacity: 15 | 30 | 45;
+  capacity: MachineCapacity;
   basePrice: number;
   isSelected: boolean;
   isAvailable?: boolean;
@@ -45,7 +45,7 @@ export interface MixerCardProps {
 
 // Type guards
 export function isMachineType(value: string): value is MachineType {
-  return ["single", "double", "triple"].includes(value);
+  return ["single", "double", "triple", "quad"].includes(value);
 }
 
 export function isMixerType(value: string): value is MixerType {

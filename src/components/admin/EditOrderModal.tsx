@@ -3,13 +3,15 @@
 import { MargaritaRental, MachineType, MixerType } from "@/types/index";
 import { OrderTimeField } from "./OrderTimeField";
 import { legPreference } from "@/lib/specific-time-charge";
-import { machinePackages, mixerDetails } from "@/lib/rental-data";
+import { machinePackages, maxMixersFor, mixerDetails } from "@/lib/rental-data";
 import { isMixerType } from "@/types/machine";
 import { useState } from "react";
 import { useModalFocus } from "@/hooks/useModalFocus";
 
 /** Tanks each machine type has, and therefore how many mixers it accepts. */
-const TANKS: Record<MachineType, number> = { single: 1, double: 2, triple: 3 };
+const TANKS: Record<MachineType, number> = Object.fromEntries(
+  machinePackages.map((p) => [p.type, maxMixersFor(p.type)]),
+) as Record<MachineType, number>;
 
 /** The sentinel a tank select uses for "no mixer in this tank". */
 const NO_MIXER = "";

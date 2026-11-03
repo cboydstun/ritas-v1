@@ -37,6 +37,7 @@ interface SettingsData {
     single: { basePrice: number; inventory: number };
     double: { basePrice: number; inventory: number };
     triple: { basePrice: number; inventory: number };
+    quad: { basePrice: number; inventory: number };
   };
   mixers: Record<string, { label: string; description: string; price: number }>;
   extras: Record<string, { price: number }>;
@@ -73,6 +74,7 @@ const defaultSettings: SettingsData = {
     single: { basePrice: 124.95, inventory: 3 },
     double: { basePrice: 149.95, inventory: 3 },
     triple: { basePrice: 174.95, inventory: 2 },
+    quad: { basePrice: 199.95, inventory: 1 },
   },
   mixers: {
     "non-alcoholic": {
@@ -290,6 +292,14 @@ export default function SettingsPage() {
                 data.machines?.triple?.inventory ??
                 defaultSettings.machines.triple.inventory,
             },
+            quad: {
+              basePrice:
+                data.machines?.quad?.basePrice ??
+                defaultSettings.machines.quad.basePrice,
+              inventory:
+                data.machines?.quad?.inventory ??
+                defaultSettings.machines.quad.inventory,
+            },
           },
           leaseTiers: data.leaseTiers ?? defaultSettings.leaseTiers,
           documentation: data.documentation ?? defaultSettings.documentation,
@@ -353,6 +363,14 @@ export default function SettingsPage() {
             inventory:
               updated.machines?.triple?.inventory ??
               defaultSettings.machines.triple.inventory,
+          },
+          quad: {
+            basePrice:
+              updated.machines?.quad?.basePrice ??
+              defaultSettings.machines.quad.basePrice,
+            inventory:
+              updated.machines?.quad?.inventory ??
+              defaultSettings.machines.quad.inventory,
           },
         },
         leaseTiers: updated.leaseTiers ?? defaultSettings.leaseTiers,
@@ -615,6 +633,19 @@ export default function SettingsPage() {
               }))
             }
           />
+          <NumberInput
+            label="Quad Tank Base Price ($)"
+            value={settings.machines.quad.basePrice}
+            onChange={(v) =>
+              setSettings((s) => ({
+                ...s,
+                machines: {
+                  ...s.machines,
+                  quad: { ...s.machines.quad, basePrice: v },
+                },
+              }))
+            }
+          />
         </SectionCard>
 
         {/* Machine Inventory */}
@@ -629,7 +660,7 @@ export default function SettingsPage() {
             How many units of each machine you own. Customers will not be able
             to book a machine on dates when all units are already reserved.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <NumberInput
               label="Single Tank Units"
               value={settings.machines.single.inventory}
@@ -676,6 +707,24 @@ export default function SettingsPage() {
                     ...s.machines,
                     triple: {
                       ...s.machines.triple,
+                      inventory: Math.max(0, Math.round(v)),
+                    },
+                  },
+                }))
+              }
+              step="1"
+              min="0"
+            />
+            <NumberInput
+              label="Quad Tank Units"
+              value={settings.machines.quad.inventory}
+              onChange={(v) =>
+                setSettings((s) => ({
+                  ...s,
+                  machines: {
+                    ...s.machines,
+                    quad: {
+                      ...s.machines.quad,
                       inventory: Math.max(0, Math.round(v)),
                     },
                   },

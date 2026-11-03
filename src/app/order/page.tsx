@@ -32,12 +32,12 @@ const PAGE_DESCRIPTION =
 function buildJsonLd(overrides: PricingOverrides, priceValidUntil: string) {
   const round = (value: number) => Number(value.toFixed(2));
   // Cheapest bookable configuration (single tank, no mixer) through the most
-  // expensive one (triple tank, three premium mixers).
+  // expensive one (quad tank, four premium mixers).
   const lowPrice = round(calculatePrice("single", [], overrides).total);
   const highPrice = round(
     calculatePrice(
-      "triple",
-      ["pina-colada", "pina-colada", "pina-colada"],
+      "quad",
+      ["pina-colada", "pina-colada", "pina-colada", "pina-colada"],
       overrides,
     ).total,
   );

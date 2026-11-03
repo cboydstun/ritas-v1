@@ -1,6 +1,7 @@
+import type { MachineType } from "@/types";
 import twilio from "twilio";
 import { Resend } from "resend";
-import { mixerDetails } from "@/lib/rental-data";
+import { mixerDetails, maxMixersFor } from "@/lib/rental-data";
 import { formatPrice } from "@/lib/pricing";
 import { safeErrorSummary } from "@/lib/safe-error";
 import { BUSINESS_PHONE_DISPLAY, BUSINESS_PHONE_HREF } from "@/lib/site";
@@ -242,12 +243,7 @@ export async function sendBookingNotifications(
   }
 
   // ── Build dynamic mixer & drink guide for the confirmation email ──────
-  const tankCount =
-    rental.machineType === "single"
-      ? 1
-      : rental.machineType === "double"
-        ? 2
-        : 3;
+  const tankCount = maxMixersFor(rental.machineType as MachineType);
   const selectedMixers: string[] = resolvedMixers;
 
   const tankRows = Array.from({ length: tankCount }, (_, i) => {

@@ -1,3 +1,4 @@
+import type { MachineCapacity, MachineType } from "@/types";
 import { MixerType } from "@/lib/rental-data";
 // Type-only, so the cycle with ./utils is erased at compile time.
 import type { SettingsOverrides } from "./utils";
@@ -17,8 +18,8 @@ export interface ExtraItem {
 }
 
 export interface OrderFormData {
-  machineType: "single" | "double" | "triple";
-  capacity: 15 | 30 | 45;
+  machineType: MachineType;
+  capacity: MachineCapacity;
   selectedMixers: MixerType[];
   selectedExtras: ExtraItem[];
   price: number;

@@ -94,7 +94,9 @@ Default constants: base delivery fee $20 (`DEFAULT_BASE_DELIVERY_FEE`, and the l
 3. Look up the per-type unit count via `getMachineInventory()` — reads `Settings.machines[type].inventory`; reject outright if `0`.
 4. Count overlapping `Rental` docs **per day** — `confirmed`, `in-progress` and `pending_payment` always count; `pending` counts only while newer than `STALE_HOLD_MINUTES`. Reject if any single day has `booked >= inventory`.
 
-So a machine type is bookable while units remain, not simply because one rental exists. `DEFAULT_INVENTORY` in `inventory.ts` matches the `Settings` schema defaults (`single: 3, double: 3, triple: 2`) and applies only when no Settings document or configured value exists — keep the two in sync.
+So a machine type is bookable while units remain, not simply because one rental exists. `DEFAULT_INVENTORY` in `inventory.ts` matches the `Settings` schema defaults (`single: 3, double: 3, triple: 2, quad: 1`) and applies only when no Settings document or configured value exists — keep the two in sync.
+
+**The machine catalogue is `machinePackages` in `src/lib/rental-data.ts`: single (15L, 1 mixer), double (30L, 2), triple (45L, 3), quad (60L, 4, added 2026-11-03).** Tank count, capacity and the list of types are read from it — `maxMixersFor`, `capacityFor`, `MACHINE_TYPES`, `machineShortLabel` — by the zod schema, the `Rental` validator, the order form, the review step, the confirmation email and the admin modals. Those used to be `single ? 1 : double ? 2 : 3` ternaries that silently capped any new machine at three mixers. A new machine still needs its own `Settings.machines.<type>` key (schema, interface, zod `settingsUpdateSchema`, the admin settings page, `DEFAULT_INVENTORY`), a `MACHINE_LABELS` entry in `src/lib/partner/payload.ts`, and a matching `PARTNER_MACHINE_NAMES` sku in bounce-v3. The quad's photo is the triple's until one of its own is added.
 
 `isMachineAvailable` accepts an `excludeRentalId` option so a booking is not blocked by its own hold, and an `ignoreCreatedFrom` option that makes the post-write recheck asymmetric. `/api/save-booking` passes both to re-check after the write and roll back on oversell, which closes the check-then-write race on the last unit. The recheck must stay asymmetric: when it was symmetric, two racers for the last unit each saw the other and each rolled itself back, rejecting both customers and selling nothing.
 
@@ -120,7 +122,7 @@ lingers is the _stored_ status, so `OrdersTable` hides expired unpaid `pending`
 rows by default rather than filling the admin list with abandoned carts and
 their customer PII.
 
-`MachineStep.tsx` checks all three machine types **in parallel** on mount so every card shows live availability, greys out unavailable ones, and auto-switches the selection to another available type (priority `triple > double > single`) when the current pick is unavailable. `useAvailabilityCheck` (`src/hooks/useAvailabilityCheck.ts`) wraps the single-type fetch.
+`MachineStep.tsx` checks every machine type (`MACHINE_TYPES`) **in parallel** on mount so every card shows live availability, greys out unavailable ones, and auto-switches the selection to another available type (priority `triple > double > single > quad` — the quad is last so an automatic switch never moves a customer up to the dearest machine) when the current pick is unavailable. `useAvailabilityCheck` (`src/hooks/useAvailabilityCheck.ts`) wraps the single-type fetch.
 
 Admins manage blackout date ranges via `/admin/blackout-dates` → `GET/POST /api/admin/blackout-dates` and `DELETE /api/admin/blackout-dates/[id]`.
 
@@ -828,7 +830,7 @@ Triggered after a booking, contact submission, or lease inquiry: SMS via Twilio 
 The `Settings` model (`src/models/settings.ts`) stores **one singleton document keyed `{ key: "global" }`** — always query it with that filter. It holds runtime overrides for:
 
 - `fees` — `deliveryFee` (legacy flat, the answer only when no `deliveryZones` exist), `salesTaxRate`, `processingFeeRate`, `serviceDiscountRate`, `minOrderAmount`, `specificDeliveryTimeFee` / `specificPickupTimeFee` (default $25, must match `DEFAULT_SPECIFIC_TIME_FEE`)
-- `machines.{single,double,triple}` — `basePrice` **and** `inventory` (drives availability, see above)
+- `machines.{single,double,triple,quad}` — `basePrice` **and** `inventory` (drives availability, see above)
 - `mixers` / `extras` / `leaseTiers` — `Schema.Types.Mixed` maps with schema-level defaults
 - `operations` — `deliveryWindowStartHour` / `EndHour`, guarded by a `pre("validate")` hook requiring end > start
 - `documentation` — lease PDF URL/label

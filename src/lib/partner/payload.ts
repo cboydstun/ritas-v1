@@ -148,6 +148,7 @@ const MACHINE_LABELS: Record<string, string> = {
   single: "Single Tank Frozen Drink Machine",
   double: "Double Tank Frozen Drink Machine",
   triple: "Triple Tank Frozen Drink Machine",
+  quad: "Quad Tank Frozen Drink Machine",
 };
 
 /**

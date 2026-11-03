@@ -1,18 +1,26 @@
 import mongoose from "mongoose";
-import { MachineType, PaymentStatus, RentalStatus } from "@/types";
+import {
+  MachineType,
+  PaymentStatus,
+  RentalStatus,
+  type MachineCapacity,
+} from "@/types";
 import { ExtraItem } from "@/components/order/types";
+import {
+  MACHINE_TYPES,
+  machinePackages,
+  maxMixersFor,
+} from "@/lib/rental-data";
 import {
   TIME_PREFERENCES,
   type TimePreference,
 } from "@/lib/specific-time-charge";
 
-/** Tank count per machine type — duplicated from validation.ts to keep the
- *  model free of any dependency on the request-validation layer. */
-const MACHINE_CAPACITY: Record<MachineType, number> = {
-  single: 15,
-  double: 30,
-  triple: 45,
-};
+/** Capacity per machine type, read from the catalogue (pure data) so the
+ *  model stays free of any dependency on the request-validation layer. */
+const MACHINE_CAPACITY: Record<MachineType, number> = Object.fromEntries(
+  machinePackages.map((p) => [p.type, p.capacity]),
+) as Record<MachineType, number>;
 
 const addressSchema = new mongoose.Schema({
   street: { type: String, required: true },
@@ -81,12 +89,12 @@ const rentalSchema = new mongoose.Schema(
     machineType: {
       type: String,
       required: true,
-      enum: ["single", "double", "triple"] as MachineType[],
+      enum: MACHINE_TYPES as MachineType[],
     },
     capacity: {
       type: Number,
       required: true,
-      enum: [15, 30, 45],
+      enum: machinePackages.map((p) => p.capacity),
       validate: {
         // Availability is counted per (machineType, capacity) pair, so a
         // mismatched pair matched no existing rentals and slipped past every
@@ -113,16 +121,7 @@ const rentalSchema = new mongoose.Schema(
             // `PUT { selectedMixers: [a, b, c] }` put three mixers on a
             // single-tank order and bill all three.
             if (!machineType) return true;
-            // Single tank can have 0 or 1 mixer
-            if (machineType === "single") {
-              return mixers.length <= 1;
-            }
-            // Double tank can have 0 to 2 mixers
-            if (machineType === "double") {
-              return mixers.length <= 2;
-            }
-            // Triple tank can have 0 to 3 mixers
-            return mixers.length <= 3;
+            return mixers.length <= maxMixersFor(machineType);
           },
           message: "Selected mixers exceed machine capacity",
         },
@@ -257,7 +256,7 @@ export const Rental =
 
 export type RentalDocument = mongoose.Document & {
   machineType: MachineType;
-  capacity: 15 | 30 | 45;
+  capacity: MachineCapacity;
   selectedMixers: string[];
   selectedExtras: ExtraItem[];
   price: number;

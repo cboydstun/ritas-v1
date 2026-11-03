@@ -1,3 +1,4 @@
+import type { MachineCapacity, MachineType } from "@/types";
 export type MixerType =
   "non-alcoholic" | "margarita" | "pina-colada" | "strawberry-daiquiri";
 
@@ -8,8 +9,8 @@ export interface MixerDetails {
 }
 
 export interface MachinePackage {
-  type: "single" | "double" | "triple";
-  capacity: 15 | 30 | 45;
+  type: MachineType;
+  capacity: MachineCapacity;
   name: string;
   description: string;
   basePrice: number;
@@ -95,4 +96,60 @@ export const machinePackages: MachinePackage[] = [
       "Temperature Control",
     ],
   },
+  {
+    type: "quad",
+    capacity: 60,
+    name: "60L Quad Tank Machine",
+    description: "Our biggest machine: four flavors for the biggest crowds",
+    basePrice: 199.95,
+    maxMixers: 4,
+    features: [
+      "60L Total Capacity",
+      "Quad Tank System",
+      "Four Different Flavors",
+      "Professional Setup & Training",
+      "Cleaning Included",
+      "24/7 Support",
+      "Temperature Control",
+    ],
+  },
 ];
+
+/** Every machine type, smallest first. The one ordered list of the catalogue. */
+export const MACHINE_TYPES: readonly MachineType[] = machinePackages.map(
+  (p) => p.type,
+);
+
+/** The catalogue entry for a machine type. Throws on an unknown type. */
+export function machinePackageFor(type: MachineType): MachinePackage {
+  const pkg = machinePackages.find((p) => p.type === type);
+  if (!pkg) throw new Error(`Unknown machine type: ${type}`);
+  return pkg;
+}
+
+/**
+ * How many mixers (tanks) a machine takes. Every limit — the order form, the
+ * zod schema, the Rental model validator, the notification copy — reads this,
+ * so a new machine is one `machinePackages` entry, not a hunt for ternaries
+ * that silently fall back to three.
+ */
+export function maxMixersFor(type: MachineType): number {
+  return machinePackageFor(type).maxMixers;
+}
+
+/** A machine's capacity in litres. */
+export function capacityFor(type: MachineType): MachineCapacity {
+  return machinePackageFor(type).capacity;
+}
+
+const SHORT_LABELS: Record<MachineType, string> = {
+  single: "Single",
+  double: "Double",
+  triple: "Triple",
+  quad: "Quad",
+};
+
+/** "Single" | "Double" | "Triple" | "Quad" — as in "45L Triple Tank Machine". */
+export function machineShortLabel(type: string): string {
+  return SHORT_LABELS[type as MachineType] ?? "Single";
+}

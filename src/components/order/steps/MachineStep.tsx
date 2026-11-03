@@ -1,6 +1,12 @@
 import { ChangeEvent, useState, useEffect, useRef } from "react";
 import { StepProps } from "../types";
-import { mixerDetails, machinePackages, MixerType } from "@/lib/rental-data";
+import {
+  MACHINE_TYPES,
+  mixerDetails,
+  machinePackages,
+  maxMixersFor,
+  MixerType,
+} from "@/lib/rental-data";
 import { format, parseISO } from "date-fns";
 import MachineCard from "./MachineCard";
 import MixerCard from "./MixerCard";
@@ -31,12 +37,15 @@ const machineImages: Record<string, string> = {
   single: "/vevor-15l-slushy.jpg",
   double: "/vevor-30l-slushy.png",
   triple: "/vevor-45l-slushy-2.png",
+  // Placeholder until a photo of the quad itself is added to /public.
+  quad: "/vevor-45l-slushy-2.png",
 };
 
 const machineGuestRanges: Record<string, { min: number; max: number }> = {
   single: { min: 10, max: 30 },
   double: { min: 20, max: 60 },
   triple: { min: 40, max: 90 },
+  quad: { min: 60, max: 120 },
 };
 
 /** The GA4 item for one machine package, priced with admin overrides applied. */
@@ -61,7 +70,28 @@ const machinePopular: Record<string, boolean> = {
   single: false,
   double: true,
   triple: false,
+  quad: false,
 };
+
+/** Every machine type in one availability state. */
+const allTypes = (
+  state: AvailabilityState,
+): Record<MachineType, AvailabilityState> =>
+  Object.fromEntries(MACHINE_TYPES.map((t) => [t, state])) as Record<
+    MachineType,
+    AvailabilityState
+  >;
+
+/**
+ * Prefix for a tank's mixer checkbox ids. The single/double/triple forms are
+ * what the existing tests and analytics selectors key on, so they are kept;
+ * any larger machine is suffixed with its type.
+ */
+function tankIdPrefix(machineType: string, tankIndex: number): string {
+  if (machineType === "single") return "single";
+  if (machineType === "double") return `tank${tankIndex + 1}`;
+  return `tank${tankIndex + 1}-${machineType}`;
+}
 
 export default function MachineStep({
   formData,
@@ -93,7 +123,7 @@ export default function MachineStep({
   // before the customer commits to a choice.
   const [availabilityByType, setAvailabilityByType] = useState<
     Record<MachineType, AvailabilityState>
-  >({ single: "idle", double: "idle", triple: "idle" });
+  >(allTypes("idle"));
 
   const { checkAvailability } = useAvailabilityCheck();
 
@@ -123,20 +153,12 @@ export default function MachineStep({
     if (!formData.rentalDate) {
       // Nothing to check yet. Leaving the cards on "loading" would make every
       // one of them unselectable with no request ever coming to clear it.
-      setAvailabilityByType({
-        single: "idle",
-        double: "idle",
-        triple: "idle",
-      });
+      setAvailabilityByType(allTypes("idle"));
       return;
     }
-    const types: MachineType[] = ["single", "double", "triple"];
+    const types: readonly MachineType[] = MACHINE_TYPES;
 
-    setAvailabilityByType({
-      single: "loading",
-      double: "loading",
-      triple: "loading",
-    });
+    setAvailabilityByType(allTypes("loading"));
 
     let cancelled = false;
 
@@ -153,11 +175,7 @@ export default function MachineStep({
     ).then((entries) => {
       if (cancelled) return;
 
-      const next: Record<MachineType, AvailabilityState> = {
-        single: "available",
-        double: "available",
-        triple: "available",
-      };
+      const next = allTypes("available");
       let anyApiError = false;
       for (const { t, res } of entries) {
         if (res.error) {
@@ -197,8 +215,10 @@ export default function MachineStep({
     }
 
     // Auto-fallback: if the currently selected machine is unavailable but
-    // another type is available, switch to it (priority: triple > double > single).
-    const fallbackOrder: MachineType[] = ["triple", "double", "single"];
+    // another type is available, switch to it (priority: triple > double >
+    // single). The quad is last: it is the dearest machine, and an automatic
+    // switch should not be the thing that moves a customer up to it.
+    const fallbackOrder: MachineType[] = ["triple", "double", "single", "quad"];
     const fallback = fallbackOrder.find(
       (t) => t !== selected && availabilityByType[t] === "available",
     );
@@ -256,7 +276,7 @@ export default function MachineStep({
     });
   }, [settings?.machines]);
 
-  const handleMachineSelect = (machineType: "single" | "double" | "triple") => {
+  const handleMachineSelect = (machineType: MachineType) => {
     // "loading" used to count as selectable, so every card was clickable —
     // and "Next" reachable — before any check had come back.
     const state = availabilityByType[machineType];
@@ -304,23 +324,17 @@ export default function MachineStep({
         } else {
           newMixers = newMixers.filter((_, index) => index !== tankIndex);
         }
+      } else if (formData.machineType === "single") {
+        newMixers = [mixer];
       } else {
-        // Select the mixer
-        if (formData.machineType === "single") {
-          newMixers = [mixer];
-        } else {
-          if (tankIndex === 0) {
-            newMixers = [mixer, ...newMixers.slice(1)];
-          } else if (tankIndex === 1) {
-            newMixers = [
-              ...newMixers.slice(0, 1),
-              mixer,
-              ...newMixers.slice(2),
-            ];
-          } else {
-            newMixers = [...newMixers.slice(0, 2), mixer];
-          }
-        }
+        // Replace this tank's mixer. The list is kept compact, as it always
+        // was: a tank chosen past the end of the list lands at the end. Capped
+        // at the machine's tank count so nothing can exceed it.
+        newMixers = [
+          ...newMixers.slice(0, tankIndex),
+          mixer,
+          ...newMixers.slice(tankIndex + 1),
+        ].slice(0, maxMixersFor(formData.machineType as MachineType));
       }
     }
 
@@ -348,12 +362,7 @@ export default function MachineStep({
       )}
       <div className="grid grid-cols-1 gap-2">
         {resolvedMixers.map((mixer) => {
-          const idPrefix =
-            formData.machineType === "single"
-              ? "single"
-              : formData.machineType === "double"
-                ? `tank${tankIndex + 1}`
-                : `tank${tankIndex + 1}-triple`;
+          const idPrefix = tankIdPrefix(formData.machineType, tankIndex);
           return (
             <MixerCard
               key={`${idPrefix}-${mixer.id}`}
@@ -380,13 +389,7 @@ export default function MachineStep({
               : !formData.selectedMixers?.[tankIndex]
           }
           tankIndex={tankIndex}
-          checkboxId={
-            formData.machineType === "single"
-              ? "single-no-mixer"
-              : formData.machineType === "double"
-                ? `tank${tankIndex + 1}-no-mixer`
-                : `tank${tankIndex + 1}-triple-no-mixer`
-          }
+          checkboxId={`${tankIdPrefix(formData.machineType, tankIndex)}-no-mixer`}
           onChange={(_, idx) => {
             if (formData.machineType === "single") {
               onInputChange(createSyntheticEvent("selectedMixers", []));
@@ -485,9 +488,7 @@ export default function MachineStep({
           <p className="text-sm font-semibold text-charcoal dark:text-white mb-3">
             {formData.machineType === "single"
               ? "Select 1 Mixer"
-              : formData.machineType === "double"
-                ? "Select 2 Mixers"
-                : "Select 3 Mixers"}
+              : `Select ${maxMixersFor(formData.machineType as MachineType)} Mixers`}
           </p>
 
           {/* ── Mixer & Alcohol Education Panel ── */}
@@ -521,18 +522,12 @@ export default function MachineStep({
             <div className="space-y-2">{getMixerTankSection(0, "")}</div>
           )}
 
-          {formData.machineType === "double" && (
+          {formData.machineType && formData.machineType !== "single" && (
             <div className="space-y-6">
-              {getMixerTankSection(0, "Tank 1:")}
-              {getMixerTankSection(1, "Tank 2:")}
-            </div>
-          )}
-
-          {formData.machineType === "triple" && (
-            <div className="space-y-6">
-              {getMixerTankSection(0, "Tank 1:")}
-              {getMixerTankSection(1, "Tank 2:")}
-              {getMixerTankSection(2, "Tank 3:")}
+              {Array.from(
+                { length: maxMixersFor(formData.machineType as MachineType) },
+                (_, i) => getMixerTankSection(i, `Tank ${i + 1}:`),
+              )}
             </div>
           )}
         </div>

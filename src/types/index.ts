@@ -1,7 +1,8 @@
 import type { TimePreference } from "@/lib/specific-time-charge";
 
 export type { TimePreference };
-export type MachineType = "single" | "double" | "triple";
+export type MachineType = "single" | "double" | "triple" | "quad";
+export type MachineCapacity = 15 | 30 | 45 | 60;
 export type MixerType =
   "non-alcoholic" | "margarita" | "pina-colada" | "strawberry-daiquiri";
 export type PaymentStatus = "pending" | "completed" | "failed" | "refunded";
@@ -40,7 +41,7 @@ import { ExtraItem } from "@/components/order/types";
 export interface MargaritaRental {
   _id?: string; // MongoDB document ID
   machineType: MachineType;
-  capacity: 15 | 30 | 45;
+  capacity: MachineCapacity;
   selectedMixers: MixerType[];
   selectedExtras?: ExtraItem[]; // Array of extra items with optional quantity
   price: number;

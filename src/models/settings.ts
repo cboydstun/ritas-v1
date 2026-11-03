@@ -101,6 +101,18 @@ const settingsSchema = new mongoose.Schema(
           min: [0, "inventory cannot be negative"],
         },
       },
+      quad: {
+        basePrice: {
+          type: Number,
+          default: 199.95,
+          min: [0, "basePrice cannot be negative"],
+        },
+        inventory: {
+          type: Number,
+          default: 1,
+          min: [0, "inventory cannot be negative"],
+        },
+      },
     },
     mixers: {
       type: mongoose.Schema.Types.Mixed,
@@ -292,6 +304,7 @@ export type SettingsDocument = mongoose.Document & {
     single: { basePrice: number; inventory: number };
     double: { basePrice: number; inventory: number };
     triple: { basePrice: number; inventory: number };
+    quad: { basePrice: number; inventory: number };
   };
   mixers: Record<string, { label: string; description: string; price: number }>;
   extras: Record<string, { price: number }>;

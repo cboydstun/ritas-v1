@@ -1,3 +1,4 @@
+import type { MachineCapacity, MachineType } from "@/types";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -175,8 +176,8 @@ export async function PUT(request: Request, context: RouteParams) {
     // The edit is applied to a copy first, so availability and price are
     // judged against what the order will actually become.
     const merged = { ...existing, ...update } as unknown as {
-      machineType: "single" | "double" | "triple";
-      capacity: 15 | 30 | 45;
+      machineType: MachineType;
+      capacity: MachineCapacity;
       selectedMixers: string[];
       selectedExtras: unknown;
       rentalDate: string;

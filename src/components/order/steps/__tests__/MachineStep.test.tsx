@@ -601,6 +601,55 @@ describe("MachineStep", () => {
         document.getElementById("tank3-triple-strawberry-daiquiri"),
       ).toBeChecked();
     });
+
+    it("renders four tank selectors for the quad", () => {
+      render(
+        <MachineStep
+          formData={createMockFormData({ machineType: "quad", capacity: 60 })}
+          onInputChange={mockOnInputChange}
+          error={null}
+        />,
+      );
+      expect(screen.getAllByLabelText(/^No Mixer/)).toHaveLength(4);
+      expect(screen.getByText("Tank 4:")).toBeInTheDocument();
+      expect(screen.getByText("Select 4 Mixers")).toBeInTheDocument();
+    });
+
+    it("sets the quad's fourth tank without overwriting the third", () => {
+      // The old three-branch handler wrote every tank past the second into
+      // index 2, so a fourth tank replaced the third.
+      render(
+        <MachineStep
+          formData={createMockFormData({
+            machineType: "quad",
+            capacity: 60,
+            selectedMixers: [
+              "margarita" as MixerType,
+              "margarita" as MixerType,
+              "pina-colada" as MixerType,
+            ],
+          })}
+          onInputChange={mockOnInputChange}
+          error={null}
+        />,
+      );
+      fireEvent.click(
+        document.getElementById("tank4-quad-strawberry-daiquiri")!,
+      );
+      const call = mockOnInputChange.mock.calls.find(
+        (c) =>
+          (c[0] as { target: { name: string } }).target.name ===
+          "selectedMixers",
+      );
+      expect(
+        (call![0] as { target: { value: string[] } }).target.value,
+      ).toEqual([
+        "margarita",
+        "margarita",
+        "pina-colada",
+        "strawberry-daiquiri",
+      ]);
+    });
   });
 
   // =========================================================================

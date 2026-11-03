@@ -122,7 +122,10 @@ describe("OrderForm draft restore", () => {
     localStorage.setItem(
       DRAFT_KEY,
       JSON.stringify({
-        formData: { customer: { name: "Sam Rivera" }, machineType: "quad" },
+        formData: {
+          customer: { name: "Sam Rivera" },
+          machineType: "quintuple",
+        },
         step: "review",
       }),
     );
@@ -137,7 +140,7 @@ describe("OrderForm draft restore", () => {
     // it runs in the useState initialiser and in PricingSummary's render — so
     // this used to hit the error boundary, and "Try again" re-read the same
     // draft. Unrecoverable without clearing localStorage by hand.
-    writeDraft({ machineType: "quad", capacity: 99 });
+    writeDraft({ machineType: "quintuple", capacity: 99 });
 
     render(<OrderForm />);
 
@@ -298,7 +301,7 @@ describe("OrderForm ?machine= param", () => {
     })) as unknown as typeof fetch;
   });
 
-  it.each(["quad", "Double", ""])(
+  it.each(["quintuple", "Double", ""])(
     "renders rather than throwing for ?machine=%s",
     async (value) => {
       // `calculatePrice` throws on an unknown machine type and runs inside the

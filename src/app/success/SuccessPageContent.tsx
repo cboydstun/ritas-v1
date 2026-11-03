@@ -1,8 +1,14 @@
 "use client";
+import { isMachineType } from "@/types/machine";
 
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { mixerDetails, MixerType } from "@/lib/rental-data";
+import {
+  mixerDetails,
+  MixerType,
+  capacityFor,
+  maxMixersFor,
+} from "@/lib/rental-data";
 import { generateOrderJsonLd } from "./jsonld";
 import { Suspense } from "react";
 import SuccessNextActions from "@/components/success/SuccessNextActions";
@@ -171,18 +177,13 @@ function OrderDetails() {
             {/* Mixer & Drink Preparation Guide */}
             {mixers.length > 0 || machineType
               ? (() => {
-                  const tankCount =
-                    machineType === "single"
-                      ? 1
-                      : machineType === "double"
-                        ? 2
-                        : 3;
-                  const capacityL =
-                    machineType === "single"
-                      ? 15
-                      : machineType === "double"
-                        ? 30
-                        : 45;
+                  // The type comes off the query string, so an unknown value
+                  // reads as the single rather than throwing.
+                  const known = isMachineType(machineType)
+                    ? machineType
+                    : "single";
+                  const tankCount = maxMixersFor(known);
+                  const capacityL = capacityFor(known);
 
                   return (
                     <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-6">

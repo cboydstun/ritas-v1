@@ -145,8 +145,12 @@ describe("Machine Type Definitions", () => {
       expect(isMachineType("triple")).toBe(true);
     });
 
-    it("returns false for invalid value 'quad'", () => {
-      expect(isMachineType("quad")).toBe(false);
+    it("returns true for 'quad'", () => {
+      expect(isMachineType("quad")).toBe(true);
+    });
+
+    it("returns false for invalid value 'quintuple'", () => {
+      expect(isMachineType("quintuple")).toBe(false);
     });
 
     it("returns false for empty string", () => {

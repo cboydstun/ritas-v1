@@ -7,7 +7,7 @@ import {
   isDateBlackedOut,
   type BlackoutDateDocument,
 } from "@/models/blackout-date";
-import type { MachineType } from "@/types";
+import type { MachineType, MachineCapacity } from "@/types";
 
 export type InventoryCheckResult = {
   available: boolean;
@@ -23,6 +23,7 @@ const DEFAULT_INVENTORY: Record<MachineType, number> = {
   single: 3,
   double: 3,
   triple: 2,
+  quad: 1,
 };
 
 /**
@@ -61,11 +62,7 @@ function eachDayInRange(start: string, end: string): string[] {
 /** Internal: not exported — the only caller is `isMachineAvailable` below. */
 async function getMachineInventory(machineType: MachineType): Promise<number> {
   const settings = (await Settings.findOne({ key: "global" }).lean()) as {
-    machines?: {
-      single?: { inventory?: number };
-      double?: { inventory?: number };
-      triple?: { inventory?: number };
-    };
+    machines?: Partial<Record<MachineType, { inventory?: number }>>;
   } | null;
 
   const configured = settings?.machines?.[machineType]?.inventory;
@@ -127,7 +124,7 @@ export interface AvailabilityOptions {
 
 export async function isMachineAvailable(
   machineType: MachineType,
-  capacity: 15 | 30 | 45,
+  capacity: MachineCapacity,
   rentalDate: string,
   returnDate?: string,
   options?: AvailabilityOptions,

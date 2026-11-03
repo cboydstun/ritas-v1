@@ -121,6 +121,15 @@ const CASES: Array<[string, OrderFormData, number]> = [
     9999,
   ],
   [
+    "quad machine, four mixers",
+    form({
+      machineType: "quad",
+      capacity: 60,
+      selectedMixers: ["margarita", "pina-colada", "margarita", "pina-colada"],
+    }),
+    0,
+  ],
+  [
     "single machine, unpriced zip",
     form({
       machineType: "single",

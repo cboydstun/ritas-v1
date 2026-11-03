@@ -209,6 +209,79 @@ function buildJsonLd(overrides: PricingOverrides, priceValidUntil: string) {
           },
         ],
       },
+      {
+        "@type": "Product",
+        name: machinePackages[3].name,
+        description: machinePackages[3].description,
+        image: `${SITE_URL}/og-image.jpg`,
+        offers: [
+          {
+            "@type": "Offer",
+            price: price("quad"),
+            priceValidUntil,
+            priceCurrency: "USD",
+            itemCondition: "https://schema.org/NewCondition",
+            availability: "https://schema.org/InStock",
+            name: "Machine Only",
+          },
+          {
+            "@type": "Offer",
+            price: price("quad", [
+              "non-alcoholic",
+              "non-alcoholic",
+              "non-alcoholic",
+              "non-alcoholic",
+            ]),
+            priceValidUntil,
+            priceCurrency: "USD",
+            itemCondition: "https://schema.org/NewCondition",
+            availability: "https://schema.org/InStock",
+            name: `4x ${table.mixerLabel("non-alcoholic")}`,
+          },
+          {
+            "@type": "Offer",
+            price: price("quad", [
+              "margarita",
+              "margarita",
+              "margarita",
+              "margarita",
+            ]),
+            priceValidUntil,
+            priceCurrency: "USD",
+            itemCondition: "https://schema.org/NewCondition",
+            availability: "https://schema.org/InStock",
+            name: `4x ${table.mixerLabel("margarita")}`,
+          },
+          {
+            "@type": "Offer",
+            price: price("quad", [
+              "pina-colada",
+              "pina-colada",
+              "pina-colada",
+              "pina-colada",
+            ]),
+            priceValidUntil,
+            priceCurrency: "USD",
+            itemCondition: "https://schema.org/NewCondition",
+            availability: "https://schema.org/InStock",
+            name: `4x ${table.mixerLabel("pina-colada")}`,
+          },
+          {
+            "@type": "Offer",
+            price: price("quad", [
+              "strawberry-daiquiri",
+              "strawberry-daiquiri",
+              "strawberry-daiquiri",
+              "strawberry-daiquiri",
+            ]),
+            priceValidUntil,
+            priceCurrency: "USD",
+            itemCondition: "https://schema.org/NewCondition",
+            availability: "https://schema.org/InStock",
+            name: `4x ${table.mixerLabel("strawberry-daiquiri")}`,
+          },
+        ],
+      },
     ],
   };
 }
@@ -217,11 +290,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
   title: "Pricing | SATX Ritas Rentals - Frozen Drink Machine Rentals",
   description:
-    "Transparent pricing for frozen drink machine rentals in San Antonio. Professional delivery, setup and pickup, priced by your ZIP code. Single, double, and triple tank machines available with various mixer options.",
+    "Transparent pricing for frozen drink machine rentals in San Antonio. Professional delivery, setup and pickup, priced by your ZIP code. Single, double, triple and quad tank machines available with various mixer options.",
   openGraph: {
     title: "Pricing | SATX Ritas Rentals - Frozen Drink Machine Rentals",
     description:
-      "Transparent pricing for frozen drink machine rentals in San Antonio. Professional delivery, setup and pickup, priced by your ZIP code. Single, double, and triple tank machines available with various mixer options.",
+      "Transparent pricing for frozen drink machine rentals in San Antonio. Professional delivery, setup and pickup, priced by your ZIP code. Single, double, triple and quad tank machines available with various mixer options.",
     url: `${SITE_URL}/pricing`,
     images: [`${SITE_URL}/og-image.jpg`],
     type: "website",
@@ -402,7 +475,7 @@ export default async function PricingPage() {
                   <h4 className="text-lg font-semibold text-charcoal dark:text-white mb-4">
                     Machine Options
                   </h4>
-                  <div className="grid grid-cols-3 gap-8 mb-8">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
                     <div>
                       <p className="font-medium text-charcoal dark:text-white mb-2">
                         15L Single Tank Machine
@@ -437,6 +510,18 @@ export default async function PricingPage() {
                       </p>
                       <p className="font-semibold">
                         ${formatPrice(table.machineBasePrice("triple"))}/day
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-medium text-charcoal dark:text-white mb-2">
+                        60L Quad Tank Machine
+                      </p>
+                      <p className="mb-2">
+                        Our biggest machine, for the biggest crowds. Up to 4
+                        different flavors.
+                      </p>
+                      <p className="font-semibold">
+                        ${formatPrice(table.machineBasePrice("quad"))}/day
                       </p>
                     </div>
                   </div>

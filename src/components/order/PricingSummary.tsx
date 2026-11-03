@@ -1,3 +1,4 @@
+import { machineShortLabel } from "@/lib/rental-data";
 import { OrderFormData, OrderStep } from "./types";
 import { computeOrderTotal, type SettingsOverrides } from "./utils";
 import { formatPrice } from "@/lib/pricing";
@@ -89,12 +90,7 @@ export function PricingSummary({
           {/* Machine */}
           <div className="flex justify-between">
             <span className="text-charcoal/70 dark:text-white/70">
-              {formData.capacity}L{" "}
-              {formData.machineType === "single"
-                ? "Single"
-                : formData.machineType === "double"
-                  ? "Double"
-                  : "Triple"}{" "}
+              {formData.capacity}L {machineShortLabel(formData.machineType)}{" "}
               Tank
             </span>
             <span className="font-medium text-charcoal dark:text-white">

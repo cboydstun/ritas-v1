@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { MachineType } from "@/types";
+import { MachineType, type MachineCapacity } from "@/types";
 
 interface MachineCardProps {
   machineType: MachineType;
   name: string;
-  capacity: 15 | 30 | 45;
+  capacity: MachineCapacity;
   basePrice: number;
   isSelected: boolean;
   isAvailable?: boolean;

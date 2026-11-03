@@ -18,16 +18,12 @@ export interface PricingOverrides {
   deliveryFee?: number;
   salesTaxRate?: number;
   processingFeeRate?: number;
-  machines?: {
-    single?: { basePrice: number };
-    double?: { basePrice: number };
-    triple?: { basePrice: number };
-  };
+  machines?: Partial<Record<MachineType, { basePrice: number }>>;
   mixers?: Record<string, { price: number }>;
 }
 
 export function calculatePrice(
-  machineType: "single" | "double" | "triple",
+  machineType: MachineType,
   mixers: MixerType[] = [],
   overrides?: Partial<PricingOverrides>,
 ): PriceBreakdown {

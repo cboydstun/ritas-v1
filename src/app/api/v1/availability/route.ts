@@ -1,3 +1,4 @@
+import { isMachineType } from "@/types/machine";
 import { NextResponse } from "next/server";
 import { clientIdentifier, rateLimit } from "@/lib/rate-limit";
 import { isMachineAvailable } from "@/lib/inventory";
@@ -36,11 +37,11 @@ export async function GET(request: Request) {
       );
     }
 
-    if (!["single", "double", "triple"].includes(machineType)) {
+    if (!isMachineType(machineType)) {
       return NextResponse.json(
         {
           message:
-            "Invalid machineType. Must be 'single', 'double', or 'triple'",
+            "Invalid machineType. Must be 'single', 'double', 'triple', or 'quad'",
         },
         { status: 400 },
       );

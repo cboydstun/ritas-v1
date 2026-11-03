@@ -23,7 +23,7 @@ import {
   firstIssueMessage,
   rentalDataSchema,
 } from "@/lib/validation";
-import type { RentalStatus } from "@/types";
+import type { RentalStatus, MachineType } from "@/types";
 import type { RentalLike } from "@/lib/booking/notify";
 import { SMS_CONSENT_VERSION } from "@/lib/sms-consent";
 
@@ -85,11 +85,7 @@ type SettingsShape = {
     serviceDiscountRate?: number;
     minOrderAmount?: number;
   };
-  machines?: {
-    single?: { basePrice: number };
-    double?: { basePrice: number };
-    triple?: { basePrice: number };
-  };
+  machines?: Partial<Record<MachineType, { basePrice: number }>>;
   mixers?: Record<
     string,
     { price: number; label?: string; description?: string }

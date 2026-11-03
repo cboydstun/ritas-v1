@@ -60,7 +60,7 @@ const mockAvailability = (
 describe("MachineStep availability", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("checks all three machine types once for a date range", async () => {
+  it("checks every machine type once for a date range", async () => {
     mockAvailability({ single: true, double: true, triple: true });
 
     render(
@@ -71,7 +71,7 @@ describe("MachineStep availability", () => {
       />,
     );
 
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(4));
   });
 
   // Every card used to count as selectable while its check was still in
@@ -145,7 +145,7 @@ describe("MachineStep availability", () => {
       />,
     );
 
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(4));
     onInputChange.mockClear();
     fireEvent.click(
       screen.getByRole("button", { name: /Select 45L Triple Tank Machine/i }),
@@ -183,7 +183,7 @@ describe("MachineStep availability", () => {
         error={null}
       />,
     );
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(4));
 
     rerender(
       <MachineStep
@@ -193,7 +193,7 @@ describe("MachineStep availability", () => {
       />,
     );
 
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(4));
   });
 
   it("does not fetch at all before a date range is chosen", async () => {
