@@ -1,4 +1,6 @@
 import OrderForm from "@/components/order/OrderForm";
+import { redirect } from "next/navigation";
+import { checkoutMovedUrl } from "@/lib/checkout-moved";
 import { Suspense } from "react";
 import { Metadata } from "next";
 import { machinePackages } from "@/lib/rental-data";
@@ -118,6 +120,8 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function OrderPage() {
+  const moved = checkoutMovedUrl();
+  if (moved) redirect(moved);
   const settings = await getPublicSettingsSafe("Order page");
   const jsonLd = buildJsonLd(
     {
