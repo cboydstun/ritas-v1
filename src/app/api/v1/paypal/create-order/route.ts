@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Rental } from "@/models/rental";
 import { safeErrorSummary } from "@/lib/safe-error";
+import { checkoutMovedResponse } from "@/lib/checkout-moved";
 import { guardPublicWrite } from "@/lib/api-guard";
 import { createBooking } from "@/lib/booking/createBooking";
 import {
@@ -33,6 +34,8 @@ const PAYMENT_UNAVAILABLE =
  * once money has actually moved.
  */
 export async function POST(request: Request) {
+  const moved = checkoutMovedResponse();
+  if (moved) return moved;
   try {
     const guard = await guardPublicWrite(request, {
       route: "paypal-create",

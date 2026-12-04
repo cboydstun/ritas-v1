@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { safeErrorSummary } from "@/lib/safe-error";
+import { checkoutMovedResponse } from "@/lib/checkout-moved";
 import { guardPublicWrite } from "@/lib/api-guard";
 import { createBooking } from "@/lib/booking/createBooking";
 import { sendBookingNotifications } from "@/lib/booking/notify";
@@ -15,6 +16,8 @@ import type { PartnerRentalLike } from "@/lib/partner/payload";
  * catalog pricing, the service-area gate or the oversell recheck.
  */
 export async function POST(request: Request) {
+  const moved = checkoutMovedResponse();
+  if (moved) return moved;
   try {
     // Every booking persists a rental and fans out to Twilio and Resend, so
     // an unthrottled caller costs money and holds inventory hostage.

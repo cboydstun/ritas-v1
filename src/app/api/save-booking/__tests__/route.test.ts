@@ -147,6 +147,28 @@ describe("POST /api/save-booking", () => {
     (Settings.findOne as jest.Mock).mockReturnValue(settingsFixture());
   });
 
+  describe("checkout moved to PartyPad", () => {
+    afterEach(() => {
+      delete process.env.CHECKOUT_MOVED_URL;
+    });
+
+    it("answers 410 with the new address and saves nothing", async () => {
+      process.env.CHECKOUT_MOVED_URL = "https://www.satxritas.com/book";
+      const response = await post(validRental());
+      expect(response.status).toBe(410);
+      expect(await response.json()).toMatchObject({
+        moved: "https://www.satxritas.com/book",
+      });
+      expect(savedDocs).toHaveLength(0);
+    });
+
+    it("keeps taking orders when the address is not an https URL", async () => {
+      process.env.CHECKOUT_MOVED_URL = "javascript:alert(1)";
+      const response = await post(validRental());
+      expect(response.status).toBe(200);
+    });
+  });
+
   describe("money", () => {
     it("ignores a price supplied by the caller and stores its own total", async () => {
       const response = await post(validRental({ price: 1 }));
